@@ -332,6 +332,7 @@ export const Entrenamiento = () => {
                 numero={serieIdx + 1}
                 repsObjetivo={ejercicio.reps}
                 cargaObjetivo={ejercicio.carga}
+                valorGuardado={sesionActual[ejercicio.nombre]?.[serieIdx]}
                 onGuardar={(datos) =>
                   handleGuardarSerie(ejercicio.nombre, serieIdx, datos)
                 }

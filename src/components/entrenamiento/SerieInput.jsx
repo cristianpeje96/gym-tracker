@@ -14,12 +14,17 @@ export const SerieInput = ({
   numero,
   repsObjetivo,
   cargaObjetivo,
+  valorGuardado,
   onGuardar,
 }) => {
-  const [reps, setReps] = useState(String(repsObjetivo ?? ""));
-  const [carga, setCarga] = useState(String(cargaObjetivo ?? ""));
-  const [rpe, setRpe] = useState(null);
-  const [realizado, setRealizado] = useState(false);
+  const [reps, setReps] = useState(
+    String(valorGuardado?.reps ?? repsObjetivo ?? ""),
+  );
+  const [carga, setCarga] = useState(
+    String(valorGuardado?.carga ?? cargaObjetivo ?? ""),
+  );
+  const [rpe, setRpe] = useState(valorGuardado?.rpe ?? null);
+  const [realizado, setRealizado] = useState(valorGuardado?.realizado ?? false);
 
   useEffect(() => {
     onGuardar({
