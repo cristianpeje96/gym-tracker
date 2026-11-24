@@ -61,14 +61,6 @@ asigne su instructor) en vez de partir de ejercicios genéricos.
 - **[Recharts](https://recharts.org/)** — gráficos de progreso y
   comparativas (líneas, barras, áreas)
 
-### Otras dependencias instaladas
-
-`@mui/material`, `@emotion/react`/`styled`, `chart.js` + `react-chartjs-2`,
-`axios`, `date-fns`, `react-icons` están en `package.json` pero no se usan
-actualmente en las pantallas principales (quedaron de una iteración
-anterior del proyecto); se pueden remover con `npm uninstall` si se
-quiere aligerar el bundle.
-
 ---
 
 ## 📁 Estructura del proyecto
@@ -92,8 +84,7 @@ src/
 │ ├── entrenamientoService.js # Guardar/leer sesiones e info de perfil
 │ ├── planService.js # Plan personalizado por usuario
 │ ├── ejerciciosService.js # Ejercicios personalizados del usuario
-│ ├── nutricionService.js # Pesos y comidas registradas
-│ └── recomendacionesService.js
+│ └── nutricionService.js # Pesos y comidas registradas
 ├── constants/
 │ ├── planEntrenamiento.js # Plan por defecto (vacío a propósito)
 │ └── ejerciciosLibrary.js # Biblioteca predefinida por grupo muscular
@@ -190,9 +181,12 @@ cambia la identidad visual.
 
 ## 📌 Estado conocido / pendientes
 
-- `src/components/progreso/Progreso.jsx` y `src/components/api/RecomendacionesIA.jsx`
-  existen en el repo pero **no están conectados** a la navegación
-  principal (código en pausa para una futura iteración).
+- `src/components/api/RecomendacionesIA.jsx` es un archivo vacío reservado para la
+  futura sección de IA (escáner de comida por foto e insights de entrenamiento);
+  aún no está conectado a la navegación.
+- Los GIFs de demostración de ejercicios ya están integrados en el código
+  (botón "Ver ejecución"), pero `public/ejercicios-gifs/` está vacía: falta correr
+  `scripts/descargar-gifs.mjs` cuando se libere la cuota de la API de WorkoutX.
 - El plan de entrenamiento por defecto está **vacío a propósito**: cada
   usuario debe cargar la rutina que le indique su instructor desde la
   pestaña "Plan", no viene con ejercicios de ejemplo precargados.
