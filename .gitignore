@@ -21,3 +21,16 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Firebase Hosting: caché local del despliegue
+.firebase/
+
+# Carpeta de build alternativa
+/dist
+
+# Resultados de los scripts de mapeo de GIFs (se pueden regenerar)
+/gifs-candidatos.json
+/gifs-candidatos-cardio.json
+/gifs-encontrados.json
+/gifs-rutas-locales.json
+/test.gif

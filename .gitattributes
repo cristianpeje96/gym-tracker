@@ -1,0 +1,5 @@
+# Normaliza saltos de línea: en el repo siempre LF, sin importar si se edita en Windows.
+* text=auto
+*.png binary
+*.gif binary
+*.ico binary
