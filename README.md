@@ -15,6 +15,8 @@ asigne su instructor) en vez de partir de ejercicios genéricos.
   automática de nuevos récords personales al guardar. Permite agregar
   ejercicios sueltos que no estaban en el plan (por ejemplo, algo que te
   indicó tu instructor en el momento).
+  Incluye un temporizador de descanso que arranca solo al marcar cada serie
+  (aviso sonoro y vibración, y mantiene la pantalla encendida mientras cuenta).
 - **Historial:** gráficos de evolución por ejercicio, comparativa semanal
   de volumen/RPE, y listado de sesiones pasadas.
 - **Plan semanal:** cada día es editable — agrega o quita ejercicios desde
@@ -181,6 +183,11 @@ cambia la identidad visual.
 
 ## 📌 Estado conocido / pendientes
 
+- **Temporizador de descanso en iPhone:** Safari no permite vibrar desde una web, y
+  el audio web obedece el interruptor lateral de silencio (la opción «Sonar aunque el
+  iPhone esté en silencio» lo evita, pero puede pausar la música). Con la pantalla
+  bloqueada ninguna web puede avisar; para notificaciones reales harían falta
+  notificaciones push enviadas desde un servidor (Cloud Functions, plan Blaze).
 - `src/components/api/RecomendacionesIA.jsx` es un archivo vacío reservado para la
   futura sección de IA (escáner de comida por foto e insights de entrenamiento);
   aún no está conectado a la navegación.

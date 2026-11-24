@@ -1,0 +1,127 @@
+.barra-descanso {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  /* Justo encima de la barra de navegación inferior (~59px + margen). */
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  max-width: 576px;
+  margin: 0 auto;
+  z-index: 90; /* debajo de la navegación (100) y de las hojas modales (200) */
+  overflow: hidden;
+  background: var(--color-tarjeta-elevada);
+  border: 1px solid var(--color-acento);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+  animation: barraDescansoEntrada 0.2s ease;
+}
+
+@keyframes barraDescansoEntrada {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.barra-descanso__progreso {
+  position: absolute;
+  inset: 0;
+  background: var(--color-acento-soft);
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}
+
+.barra-descanso__contenido {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: 8px 10px 8px 14px;
+}
+
+.barra-descanso__info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-lavanda);
+  min-width: 0;
+}
+
+.barra-descanso__tiempo {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.barra-descanso__mensaje {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.barra-descanso__acciones {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.barra-descanso__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  border-radius: var(--border-radius-sm);
+  color: var(--color-texto);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.barra-descanso__btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.barra-descanso__btn--omitir {
+  background: var(--color-acento);
+}
+
+.barra-descanso__btn--omitir:hover {
+  background: var(--color-acento-dark);
+}
+
+.barra-descanso--terminado {
+  background: var(--color-acento);
+  border-color: var(--color-lavanda);
+  animation:
+    barraDescansoEntrada 0.2s ease,
+    barraDescansoPulso 0.9s ease 0.2s 3;
+}
+
+.barra-descanso--terminado .barra-descanso__info {
+  color: #fff;
+}
+
+@keyframes barraDescansoPulso {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}

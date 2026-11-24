@@ -1,0 +1,148 @@
+.config-descanso {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.config-descanso__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-sm);
+}
+
+.config-descanso__titulo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+
+.config-descanso__titulo svg {
+  color: var(--color-acento);
+}
+
+.config-descanso__sonido {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--color-paper);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--border-radius-sm);
+  color: var(--color-ink-soft);
+  cursor: pointer;
+}
+
+.config-descanso__sonido[aria-pressed="true"] {
+  color: var(--color-acento);
+  border-color: var(--color-acento);
+}
+
+.config-descanso__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.config-descanso__chip {
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--color-paper);
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.config-descanso__chip--activo {
+  background: var(--color-acento);
+  border-color: var(--color-acento);
+  color: #fff;
+}
+
+.config-descanso__ayuda {
+  margin-top: var(--spacing-sm);
+  font-size: 12px;
+  color: var(--color-ink-soft);
+  text-transform: none;
+}
+
+.config-descanso__acciones {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.config-descanso__boton {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  background: none;
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--border-radius-sm);
+  color: var(--color-acento);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.config-descanso__boton:hover {
+  border-color: var(--color-acento);
+  background: var(--color-acento-soft);
+}
+
+.config-descanso__diagnostico {
+  list-style: none;
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-paper);
+  border-radius: var(--border-radius-sm);
+  font-size: 12px;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+.config-descanso__diagnostico li + li {
+  margin-top: 4px;
+}
+
+.config-descanso__ok {
+  color: var(--color-success);
+}
+
+.config-descanso__alerta {
+  color: var(--color-warning);
+}
+
+.config-descanso__opcion {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: var(--spacing-sm);
+  font-size: 13px;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.config-descanso__opcion input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.config-descanso__opcion small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--color-ink-soft);
+}

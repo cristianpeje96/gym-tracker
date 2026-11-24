@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { AuthProvider } from "./contexts/AuthContext";
 import { EntrenamientoProvider } from "./contexts/EntrenamientoContext";
+import { DescansoProvider, useDescanso } from "./contexts/DescansoContext";
+import { BarraDescanso } from "./components/descanso/BarraDescanso";
 import { useAuth } from "./hooks/useAuth";
 import { NavTabs } from "./components/common/NavTabs/NavTabs";
 import { Dashboard } from "./components/dashboard/Dashboard";
@@ -39,6 +41,7 @@ function AppContent() {
     cancelarCambioDeCuenta,
   } = useAuth();
   const [vista, setVista] = useState("dashboard");
+  const { temporizador } = useDescanso();
 
   if (configError) {
     return (
@@ -97,7 +100,9 @@ function AppContent() {
   }
 
   return (
-    <div className="App">
+    <div
+      className={`App ${temporizador.estado !== "inactivo" ? "App--con-descanso" : ""}`}
+    >
       <header className="app-header">
         <h1 className="app-header__titulo">
           GLADIADOR<span>STEEL</span>
@@ -128,6 +133,8 @@ function AppContent() {
         {vista === "nutricion" && <ControlNutricional />}
         {vista === "perfil" && <Perfil />}
       </main>
+
+      <BarraDescanso />
 
       <NavTabs tabs={TABS} activo={vista} onChange={setVista} />
 
@@ -170,7 +177,9 @@ function App() {
   return (
     <AuthProvider>
       <EntrenamientoProvider>
-        <AppContent />
+        <DescansoProvider>
+          <AppContent />
+        </DescansoProvider>
       </EntrenamientoProvider>
     </AuthProvider>
   );

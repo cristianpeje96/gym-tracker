@@ -5,6 +5,8 @@ import { planService } from "../../services/planService";
 import { obtenerGifPorNombre } from "../../constants/ejerciciosLibrary";
 import { detectarNuevosPRs } from "../../utils/gamificacion";
 import { SerieInput } from "./SerieInput";
+import { ConfigDescanso } from "../descanso/ConfigDescanso";
+import { useDescanso } from "../../contexts/DescansoContext";
 import { SelectorEjercicios } from "../common/SelectorEjercicios/SelectorEjercicios";
 import {
   AlertTriangle,
@@ -31,6 +33,7 @@ export const Entrenamiento = () => {
     actualizarSesionEnCurso,
     limpiarSesionEnCurso,
   } = useEntrenamiento();
+  const { iniciarAutomatico, omitir: omitirDescanso } = useDescanso();
   const { indiceSeleccionado, sesionActual, ejerciciosExtra } = sesionEnCurso;
 
   const [plan, setPlan] = useState(null);
@@ -201,6 +204,9 @@ export const Entrenamiento = () => {
       }
 
       limpiarSesionEnCurso();
+      // Al guardar la sesión el entrenamiento terminó: no tiene sentido
+      // seguir contando un descanso.
+      omitirDescanso();
     } else {
       setMensaje({
         tipo: "error",
@@ -264,6 +270,8 @@ export const Entrenamiento = () => {
           ))}
         </div>
       )}
+
+      {!sinDiasConfigurados && !diaSinEjercicios && <ConfigDescanso />}
 
       {sinDiasConfigurados && (
         <div className="entrenamiento__descanso">
@@ -333,6 +341,7 @@ export const Entrenamiento = () => {
                 repsObjetivo={ejercicio.reps}
                 cargaObjetivo={ejercicio.carga}
                 valorGuardado={sesionActual[ejercicio.nombre]?.[serieIdx]}
+                onRealizada={iniciarAutomatico}
                 onGuardar={(datos) =>
                   handleGuardarSerie(ejercicio.nombre, serieIdx, datos)
                 }

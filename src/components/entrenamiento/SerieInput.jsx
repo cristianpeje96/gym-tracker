@@ -16,6 +16,7 @@ export const SerieInput = ({
   cargaObjetivo,
   valorGuardado,
   onGuardar,
+  onRealizada,
 }) => {
   const [reps, setReps] = useState(
     String(valorGuardado?.reps ?? repsObjetivo ?? ""),
@@ -44,7 +45,10 @@ export const SerieInput = ({
           <input
             type="checkbox"
             checked={realizado}
-            onChange={(e) => setRealizado(e.target.checked)}
+            onChange={(e) => {
+              setRealizado(e.target.checked);
+              if (e.target.checked && onRealizada) onRealizada();
+            }}
           />
           Realizada
         </label>

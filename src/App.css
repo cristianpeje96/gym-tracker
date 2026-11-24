@@ -118,6 +118,12 @@ input[type="checkbox"] {
   position: relative;
 }
 
+/* Mientras hay un descanso en curso, deja espacio para que la barra flotante
+   no tape el último contenido de la pantalla. */
+.App.App--con-descanso {
+  padding-bottom: 160px;
+}
+
 .app-loading {
   display: flex;
   justify-content: center;
