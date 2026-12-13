@@ -21,6 +21,7 @@ import {
   WifiOff,
   Wifi,
   Video,
+  CloudOff,
 } from "lucide-react";
 import "./Entrenamiento.css";
 
@@ -133,6 +134,11 @@ export const Entrenamiento = () => {
     };
 
     const exito = await guardarSesion(sesion);
+    // "pendiente": quedó guardada en el dispositivo y se enviará al volver la conexión.
+    const pendiente = exito === "pendiente";
+    const sufijoSync = pendiente
+      ? ". Se sincronizará al volver la conexión."
+      : "";
     let huboPR = false;
 
     if (exito) {
@@ -145,22 +151,23 @@ export const Entrenamiento = () => {
         setMensaje({
           tipo: "exito",
           icono: Trophy,
-          texto: `¡Nuevo récord! ${detalle}`,
+          texto: `¡Nuevo récord! ${detalle}${sufijoSync}`,
         });
       } else {
         setMensaje({
           tipo: "exito",
           icono: CheckCircle2,
-          texto: `¡Sesión guardada! ${seriesCompletadas} series completadas`,
+          texto: `¡Sesión guardada! ${seriesCompletadas} series completadas${sufijoSync}`,
         });
       }
 
-      // Actualiza en el plan las series/reps/kg reales de lo que se hizo
-      // hoy, para que la próxima vez el objetivo mostrado ("4x8 (40kg)")
-      // refleje lo último realizado, no lo que se había puesto al armar
-      // la rutina.
-      let planTrasActualizar = plan;
-      if (planTrasActualizar) {
+      // Registra en el plan lo que realmente se hizo hoy (series/reps/kg de cada
+      // ejercicio) y avanza al siguiente día de la rotación, todo en UNA escritura:
+      // así el objetivo de la próxima vez ("4x8 (40kg)") refleja lo último realizado
+      // y el guardado es rápido incluso con mala señal.
+      let planFinal = plan;
+      if (plan && plan.dias.length > 0) {
+        const cambios = {};
         for (const nombreEjercicio of Object.keys(sesionActual)) {
           const perteneceAlPlan = ejerciciosBase.some(
             (ej) => ej.nombre === nombreEjercicio,
@@ -173,35 +180,25 @@ export const Entrenamiento = () => {
           if (realizados.length === 0) continue;
 
           const ultimo = realizados[realizados.length - 1];
-          const { success, plan: planActualizado } =
-            await planService.actualizarEjercicioEnDia(
-              user.uid,
-              planTrasActualizar,
-              indiceDia,
-              nombreEjercicio,
-              {
-                series: realizados.length,
-                reps: ultimo.reps,
-                carga: ultimo.carga,
-              },
-            );
-          if (success) planTrasActualizar = planActualizado;
+          cambios[nombreEjercicio] = {
+            series: realizados.length,
+            reps: ultimo.reps,
+            carga: ultimo.carga,
+          };
         }
-      }
 
-      // Avanza el "día sugerido" al siguiente de la rotación.
-      if (planTrasActualizar && planTrasActualizar.dias.length > 0) {
-        const siguiente = (indiceDia + 1) % planTrasActualizar.dias.length;
-        const { success, plan: planFinal } =
-          await planService.establecerDiaActual(
+        const siguiente = (indiceDia + 1) % plan.dias.length;
+        const { success, plan: planActualizado } =
+          await planService.registrarSesionEnPlan(
             user.uid,
-            planTrasActualizar,
+            plan,
+            indiceDia,
+            cambios,
             siguiente,
           );
-        setPlan(success ? planFinal : planTrasActualizar);
-      } else {
-        setPlan(planTrasActualizar);
+        if (success) planFinal = planActualizado;
       }
+      setPlan(planFinal);
 
       limpiarSesionEnCurso();
       // Al guardar la sesión el entrenamiento terminó: no tiene sentido
@@ -216,12 +213,15 @@ export const Entrenamiento = () => {
     }
 
     setGuardando(false);
-    setTimeout(() => setMensaje(null), huboPR ? 5000 : 3000);
+    setTimeout(() => setMensaje(null), huboPR || pendiente ? 5000 : 3000);
   };
 
   const sinDiasConfigurados = !plan || plan.dias.length === 0;
+  // true cuando no se pudo leer el plan real (sin conexión y sin copia en el dispositivo).
+  const planSinCargar = Boolean(plan && plan.sinCargar);
+  const hayEjercicios = ejerciciosMostrados.length > 0;
   const diaSinEjercicios =
-    !sinDiasConfigurados && ejerciciosMostrados.length === 0;
+    !sinDiasConfigurados && !planSinCargar && !hayEjercicios;
 
   return (
     <div className="entrenamiento">
@@ -254,7 +254,7 @@ export const Entrenamiento = () => {
         </p>
       </div>
 
-      {!sinDiasConfigurados && plan.dias.length > 1 && (
+      {!sinDiasConfigurados && !planSinCargar && plan.dias.length > 1 && (
         <div className="entrenamiento__selector-dias">
           {plan.dias.map((_, idx) => (
             <button
@@ -271,7 +271,23 @@ export const Entrenamiento = () => {
         </div>
       )}
 
-      {!sinDiasConfigurados && !diaSinEjercicios && <ConfigDescanso />}
+      {hayEjercicios && <ConfigDescanso />}
+
+      {planSinCargar && (
+        <div className="entrenamiento__descanso">
+          <CloudOff
+            size={48}
+            strokeWidth={1.5}
+            className="entrenamiento__descanso-icono"
+          />
+          <h3>No pudimos cargar tu plan</h3>
+          <p>
+            Estás sin conexión y este dispositivo aún no tiene una copia. Conéctate
+            una vez para descargarlo. Mientras tanto puedes agregar ejercicios aquí
+            abajo y registrar tu sesión.
+          </p>
+        </div>
+      )}
 
       {sinDiasConfigurados && (
         <div className="entrenamiento__descanso">
@@ -360,7 +376,7 @@ export const Entrenamiento = () => {
         </button>
       )}
 
-      {!sinDiasConfigurados && !diaSinEjercicios && (
+      {hayEjercicios && (
         <button
           className="entrenamiento__btn-guardar"
           onClick={handleGuardarSesion}

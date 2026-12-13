@@ -1,0 +1,51 @@
+.avisos-app__barra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.avisos-app__barra svg {
+  flex-shrink: 0;
+}
+
+.avisos-app__barra--sin-conexion {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.avisos-app__barra--sincronizando {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.avisos-app__barra--ok {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.avisos-app__barra--actualizacion {
+  background: var(--color-acento-soft);
+  color: var(--color-lavanda);
+}
+
+.avisos-app__boton {
+  min-height: 32px;
+  padding: 0 14px;
+  background: var(--color-acento);
+  border: none;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.avisos-app__boton:hover {
+  background: var(--color-acento-dark);
+}

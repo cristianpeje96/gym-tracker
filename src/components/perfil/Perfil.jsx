@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { db } from "../../firebase/firebase";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
+import {
+  leerDocumento,
+  confirmarEscritura,
+} from "../../services/firestoreOffline";
 import { TablaRpe } from "./TablaRpe";
 import { EvolucionFisica } from "./EvolucionFisica";
 import { medidasService } from "../../services/medidasService";
@@ -58,7 +62,7 @@ export const Perfil = () => {
   const cargarDatos = async () => {
     try {
       const userRef = doc(db, "usuarios", user.uid);
-      const userDoc = await getDoc(userRef);
+      const userDoc = await leerDocumento(userRef);
 
       if (userDoc.exists()) {
         const data = userDoc.data();
@@ -112,8 +116,16 @@ export const Perfil = () => {
 
     try {
       const userRef = doc(db, "usuarios", user.uid);
-      await setDoc(userRef, { perfil }, { merge: true });
-      setMensaje({ tipo: "exito", texto: "Perfil guardado correctamente" });
+      const estado = await confirmarEscritura(
+        setDoc(userRef, { perfil }, { merge: true }),
+      );
+      setMensaje({
+        tipo: "exito",
+        texto:
+          estado === "local"
+            ? "Perfil guardado en tu dispositivo. Se sincronizará al volver la conexión."
+            : "Perfil guardado correctamente",
+      });
       setTimeout(() => setMensaje(null), 3000);
     } catch (error) {
       setMensaje({ tipo: "error", texto: "Error al guardar el perfil" });
@@ -129,14 +141,19 @@ export const Perfil = () => {
 
     try {
       const userRef = doc(db, "usuarios", user.uid);
-      await setDoc(userRef, { medidas }, { merge: true });
       // Además de guardar los valores actuales, agrega un registro fechado
       // al historial para poder ver la evolución en el tiempo.
-      await medidasService.registrarMedidas(user.uid, medidas);
+      const [estadoActuales, registro] = await Promise.all([
+        confirmarEscritura(setDoc(userRef, { medidas }, { merge: true })),
+        medidasService.registrarMedidas(user.uid, medidas),
+      ]);
       setRefrescarEvolucion((prev) => prev + 1);
+      const sinSincronizar = estadoActuales === "local" || registro.pendiente;
       setMensaje({
         tipo: "exito",
-        texto: "Medidas guardadas correctamente",
+        texto: sinSincronizar
+          ? "Medidas guardadas en tu dispositivo. Se sincronizarán al volver la conexión."
+          : "Medidas guardadas correctamente",
       });
       setTimeout(() => setMensaje(null), 3000);
     } catch (error) {

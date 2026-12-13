@@ -30,6 +30,12 @@ asigne su instructor) en vez de partir de ejercicios genéricos.
 - **Cuenta:** funciona sin registro (modo invitado, sesión anónima de
   Firebase) con opción de vincular Google en cualquier momento **sin
   perder el progreso** ya guardado.
+- **Modo sin conexión:** la app abre y funciona sin internet (service worker +
+  caché de Firestore). Puedes ver tu plan e historial, registrar series y guardar
+  la sesión; los cambios quedan en el dispositivo y se envían solos al volver la
+  señal. Una franja avisa si estás sin conexión o sincronizando, y otra cuando
+  hay una versión nueva para actualizar. La sesión que estás llenando también se
+  guarda en el dispositivo por si el sistema cierra la app.
 
 ---
 
@@ -39,6 +45,7 @@ asigne su instructor) en vez de partir de ejercicios genéricos.
 
 - **React 18** — librería de UI
 - **Create React App** — toolchain de build/dev server
+- **Workbox** — service worker para el modo sin conexión
 
 ### Backend / datos
 
@@ -183,6 +190,10 @@ cambia la identidad visual.
 
 ## 📌 Estado conocido / pendientes
 
+- **Modo sin conexión:** la primera vez que se abre la app debe haber internet (para
+  iniciar sesión y descargar los datos). Si dos dispositivos editan el plan sin
+  conexión, gana el último cambio en llegar. El service worker solo funciona en la
+  versión publicada, no en `npm start`.
 - **Temporizador de descanso en iPhone:** Safari no permite vibrar desde una web, y
   el audio web obedece el interruptor lateral de silencio (la opción «Sonar aunque el
   iPhone esté en silencio» lo evita, pero puede pausar la música). Con la pantalla

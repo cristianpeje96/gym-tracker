@@ -1,5 +1,10 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from "firebase/firestore";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
 import { firebaseConfig } from "./config";
 
@@ -36,6 +41,23 @@ const mostrarErrorConfiguracion = () => {
   );
 };
 
+// Firestore con caché persistente: guarda en el dispositivo lo que se lee y los
+// cambios hechos sin conexión (se envían solos al volver la señal). Esto es lo
+// que permite usar la app sin internet.
+const crearFirestore = (appFirebase) => {
+  try {
+    return initializeFirestore(appFirebase, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
+  } catch (error) {
+    // Ya estaba inicializado (recarga en caliente) o el navegador no permite
+    // almacenamiento persistente: se usa la configuración estándar.
+    return getFirestore(appFirebase);
+  }
+};
+
 // Inicializar Firebase
 let app;
 let db;
@@ -45,7 +67,7 @@ export const configuracionValida = hasValidConfig();
 if (configuracionValida) {
   try {
     app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-    db = getFirestore(app);
+    db = crearFirestore(app);
     auth = getAuth(app);
     console.log("✅ Firebase inicializado correctamente");
     console.log("📁 Proyecto:", firebaseConfig.projectId);

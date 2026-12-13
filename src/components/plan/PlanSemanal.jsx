@@ -11,6 +11,7 @@ import {
   PartyPopper,
   Loader2,
   Trash2,
+  CloudOff,
 } from "lucide-react";
 import "./PlanSemanal.css";
 
@@ -115,6 +116,17 @@ export const PlanSemanal = () => {
         </p>
       </div>
 
+      {plan.sinCargar && (
+        <div className="plan-semanal__aviso">
+          <CloudOff size={16} strokeWidth={1.75} />
+          <span>
+            No pudimos cargar tu plan: estás sin conexión y este dispositivo
+            aún no tiene una copia. Conéctate una vez para descargarlo; mientras
+            tanto no se puede editar.
+          </span>
+        </div>
+      )}
+
       <div className="plan-semanal__grid">
         {plan.dias.map((planDia, indice) => {
           const expandido = diaExpandido === indice;
@@ -194,6 +206,7 @@ export const PlanSemanal = () => {
 
                   <button
                     className="plan-semanal__btn-agregar"
+                    disabled={plan.sinCargar}
                     onClick={() => setDiaParaAgregar(indice)}
                   >
                     <Plus size={14} strokeWidth={2} /> Agregar ejercicio a este
@@ -203,6 +216,7 @@ export const PlanSemanal = () => {
                   {plan.dias.length > 1 && (
                     <button
                       className="plan-semanal__btn-quitar-dia"
+                      disabled={plan.sinCargar}
                       onClick={() => handleQuitarDia(indice)}
                     >
                       <Trash2 size={13} strokeWidth={1.75} /> Quitar Día{" "}
@@ -218,6 +232,7 @@ export const PlanSemanal = () => {
 
       <button
         className="plan-semanal__btn-agregar-dia"
+        disabled={plan.sinCargar}
         onClick={handleAgregarDia}
       >
         <Plus size={16} strokeWidth={2} /> Agregar un día más a la rutina

@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import "./index.css";
 import App from "./App";
 import * as serviceWorkerRegistration from "./serviceWorkerRegistration";
+import { avisarActualizacion } from "./utils/actualizacionApp";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
@@ -11,5 +12,6 @@ root.render(
   </React.StrictMode>,
 );
 
-// Registrar Service Worker para PWA
-serviceWorkerRegistration.register();
+// Registrar el service worker: permite abrir la app sin conexión. Si hay una
+// versión nueva, se avisa al usuario (barra «Actualizar») en vez de recargar solo.
+serviceWorkerRegistration.register({ onUpdate: avisarActualizacion });

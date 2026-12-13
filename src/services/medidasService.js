@@ -1,12 +1,13 @@
 import { db } from "../firebase/firebase";
-import { doc, getDoc, setDoc, arrayUnion } from "firebase/firestore";
+import { doc, setDoc, arrayUnion } from "firebase/firestore";
+import { leerDocumento, confirmarEscritura } from "./firestoreOffline";
 
 export const medidasService = {
   // Historial de medidas corporales (cada registro trae su fecha).
   async obtenerHistorial(userId) {
     try {
       const ref = doc(db, "usuarios", userId);
-      const snap = await getDoc(ref);
+      const snap = await leerDocumento(ref);
       if (snap.exists()) {
         return snap.data().medidasHistorial || [];
       }
@@ -26,12 +27,10 @@ export const medidasService = {
         ...medidas,
         fecha: new Date().toISOString().split("T")[0],
       };
-      await setDoc(
-        ref,
-        { medidasHistorial: arrayUnion(registro) },
-        { merge: true },
+      const estado = await confirmarEscritura(
+        setDoc(ref, { medidasHistorial: arrayUnion(registro) }, { merge: true }),
       );
-      return { success: true, registro };
+      return { success: true, registro, pendiente: estado === "local" };
     } catch (error) {
       console.error("Error registrando medidas:", error);
       return { success: false, error };

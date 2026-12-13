@@ -1,5 +1,6 @@
 import { db } from "../firebase/firebase";
-import { doc, getDoc, setDoc, arrayUnion } from "firebase/firestore";
+import { doc, setDoc, arrayUnion } from "firebase/firestore";
+import { leerDocumento, confirmarEscritura } from "./firestoreOffline";
 
 export const ejerciciosService = {
   // Obtener ejercicios personalizados agregados por el usuario
@@ -7,7 +8,7 @@ export const ejerciciosService = {
   async obtenerPersonalizados(userId) {
     try {
       const ref = doc(db, "ejerciciosPersonalizados", userId);
-      const snap = await getDoc(ref);
+      const snap = await leerDocumento(ref);
       if (snap.exists()) {
         return snap.data().ejercicios || [];
       }
@@ -22,8 +23,10 @@ export const ejerciciosService = {
   async agregarPersonalizado(userId, ejercicio) {
     try {
       const ref = doc(db, "ejerciciosPersonalizados", userId);
-      await setDoc(ref, { ejercicios: arrayUnion(ejercicio) }, { merge: true });
-      return { success: true };
+      const estado = await confirmarEscritura(
+        setDoc(ref, { ejercicios: arrayUnion(ejercicio) }, { merge: true }),
+      );
+      return { success: true, pendiente: estado === "local" };
     } catch (error) {
       console.error("Error agregando ejercicio personalizado:", error);
       return { success: false, error };

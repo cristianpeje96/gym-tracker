@@ -1,23 +1,18 @@
 import { db } from "../firebase/firebase";
-import { doc, getDoc, setDoc, updateDoc, arrayUnion } from "firebase/firestore";
+import { doc, setDoc, arrayUnion } from "firebase/firestore";
+import { leerDocumento, confirmarEscritura } from "./firestoreOffline";
 
 export const entrenamientoService = {
-  // Guardar sesión de entrenamiento
+  // Guardar sesión de entrenamiento.
+  // Es una sola escritura (crea el documento si no existe y agrega la sesión si
+  // ya existe), sin leer antes: así funciona también sin conexión.
   async guardarSesion(userId, sesion) {
     try {
       const userRef = doc(db, "entrenamientos", userId);
-      const userDoc = await getDoc(userRef);
-
-      if (userDoc.exists()) {
-        await updateDoc(userRef, {
-          sesiones: arrayUnion(sesion),
-        });
-      } else {
-        await setDoc(userRef, {
-          sesiones: [sesion],
-        });
-      }
-      return { success: true };
+      const estado = await confirmarEscritura(
+        setDoc(userRef, { sesiones: arrayUnion(sesion) }, { merge: true }),
+      );
+      return { success: true, pendiente: estado === "local" };
     } catch (error) {
       console.error("Error guardando sesión:", error);
       return { success: false, error };
@@ -28,7 +23,7 @@ export const entrenamientoService = {
   async obtenerHistorial(userId) {
     try {
       const userRef = doc(db, "entrenamientos", userId);
-      const userDoc = await getDoc(userRef);
+      const userDoc = await leerDocumento(userRef);
 
       if (userDoc.exists()) {
         return userDoc.data().sesiones || [];
@@ -44,8 +39,10 @@ export const entrenamientoService = {
   async guardarPerfil(userId, perfil) {
     try {
       const userRef = doc(db, "usuarios", userId);
-      await setDoc(userRef, { perfil }, { merge: true });
-      return { success: true };
+      const estado = await confirmarEscritura(
+        setDoc(userRef, { perfil }, { merge: true }),
+      );
+      return { success: true, pendiente: estado === "local" };
     } catch (error) {
       console.error("Error guardando perfil:", error);
       return { success: false, error };
@@ -56,7 +53,7 @@ export const entrenamientoService = {
   async obtenerPerfil(userId) {
     try {
       const userRef = doc(db, "usuarios", userId);
-      const userDoc = await getDoc(userRef);
+      const userDoc = await leerDocumento(userRef);
 
       if (userDoc.exists()) {
         return userDoc.data().perfil || null;

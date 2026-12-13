@@ -35,11 +35,31 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     });
 
-    if (!auth.currentUser) {
-      signInAnonymously(auth).catch(console.error);
-    }
+    // Se espera a que Firebase termine de leer la sesión guardada en el dispositivo
+    // ANTES de decidir si hace falta entrar como invitado. Así una cuenta existente
+    // (invitado o Google) se conserva, y abrir la app sin internet no intenta
+    // ninguna llamada de red.
+    const asegurarSesion = async () => {
+      try {
+        await auth.authStateReady();
+        if (!auth.currentUser) await signInAnonymously(auth);
+      } catch (error) {
+        console.error("No se pudo iniciar la sesión de invitado:", error);
+      }
+    };
+    asegurarSesion();
 
-    return unsubscribe;
+    // Si la app se abrió sin conexión y sin sesión previa, al volver la señal
+    // entra como invitado.
+    const alVolverLaConexion = () => {
+      if (!auth.currentUser) asegurarSesion();
+    };
+    window.addEventListener("online", alVolverLaConexion);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener("online", alVolverLaConexion);
+    };
   }, []);
 
   const iniciarSesionConGoogle = async () => {

@@ -1,11 +1,12 @@
 import { db } from "../firebase/firebase";
-import { doc, getDoc, setDoc, arrayUnion } from "firebase/firestore";
+import { doc, setDoc, arrayUnion } from "firebase/firestore";
+import { leerDocumento, confirmarEscritura } from "./firestoreOffline";
 
 export const nutricionService = {
   async obtenerDatos(userId) {
     try {
       const ref = doc(db, "nutricion", userId);
-      const snap = await getDoc(ref);
+      const snap = await leerDocumento(ref);
       if (snap.exists()) {
         const data = snap.data();
         return {
@@ -23,8 +24,10 @@ export const nutricionService = {
   async registrarPeso(userId, registro) {
     try {
       const ref = doc(db, "nutricion", userId);
-      await setDoc(ref, { pesos: arrayUnion(registro) }, { merge: true });
-      return { success: true };
+      const estado = await confirmarEscritura(
+        setDoc(ref, { pesos: arrayUnion(registro) }, { merge: true }),
+      );
+      return { success: true, pendiente: estado === "local" };
     } catch (error) {
       console.error("Error registrando peso:", error);
       return { success: false, error };
@@ -34,8 +37,10 @@ export const nutricionService = {
   async registrarComida(userId, comida) {
     try {
       const ref = doc(db, "nutricion", userId);
-      await setDoc(ref, { comidas: arrayUnion(comida) }, { merge: true });
-      return { success: true };
+      const estado = await confirmarEscritura(
+        setDoc(ref, { comidas: arrayUnion(comida) }, { merge: true }),
+      );
+      return { success: true, pendiente: estado === "local" };
     } catch (error) {
       console.error("Error registrando comida:", error);
       return { success: false, error };

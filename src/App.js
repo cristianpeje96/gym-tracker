@@ -3,6 +3,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { EntrenamientoProvider } from "./contexts/EntrenamientoContext";
 import { DescansoProvider, useDescanso } from "./contexts/DescansoContext";
 import { BarraDescanso } from "./components/descanso/BarraDescanso";
+import { AvisosApp } from "./components/common/AvisosApp/AvisosApp";
 import { useAuth } from "./hooks/useAuth";
 import { NavTabs } from "./components/common/NavTabs/NavTabs";
 import { Dashboard } from "./components/dashboard/Dashboard";
@@ -124,6 +125,8 @@ function AppContent() {
         </p>
         {user && <p className="app-header__uid">ID {user.uid?.slice(0, 8)}…</p>}
       </header>
+
+      <AvisosApp />
 
       <main>
         {vista === "dashboard" && <Dashboard />}
